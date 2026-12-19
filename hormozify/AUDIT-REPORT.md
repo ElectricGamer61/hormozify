@@ -25,7 +25,7 @@ Write the Markdown file in this order. Section numbers are fixed so reports are 
 
 ### Cover
 - Title: **"<Audit type> Audit: <Client name>"**. Use: "Growth Audit" (Full), "Offer Audit" / "Lead Generation Audit" / "Money Model Audit" (one Book audit), "Offer & Lead Generation Audit" (two), "Paid Ads Audit", "Constraint Audit", "Website Audit", or the section name ("Guarantee Audit", "Lead Magnet Audit"). With attribution on, the eyebrow line above the title may name the book ("$100M Offers lens").
-- Prepared for: client name and URL. Prepared by: from BRAND.md. Date.
+- Prepared for: client name and URL. Prepared by: from BRAND.md, left off if blank. Date.
 - Scope line: audit type, pages reviewed (count), ads reviewed (count), data provided (for example "client-reported funnel numbers for October").
 
 ### 1. Executive summary (one page maximum)
@@ -138,7 +138,7 @@ Methodology (short) and evidence log, as in part 2.
 
 For prospects and quick reads. Same scoring underneath, much less on the page.
 
-1. Title, client, date, Prepared by.
+1. Title, client, date, and Prepared by (if set).
 2. **Verdict** (two sentences) and **overall score**.
 3. **Book scores** (one compact table; module scores instead for a Book audit snapshot).
 4. **The constraint** (one sentence and the evidence behind it).

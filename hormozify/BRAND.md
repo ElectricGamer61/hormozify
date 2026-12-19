@@ -13,4 +13,4 @@ Edit the values below once. Audit mode reads this file for every report. Leave a
 | Output folder | audits | Relative to the current working directory |
 | Page size | Letter | `Letter` or `A4` for the HTML/PDF version |
 
-If "Prepared by" is `-`, ask the user once for the name to put on the report (or use what they've told you in the conversation), and suggest they fill in this file so you don't have to ask again.
+All of these are optional. If "Prepared by" is `-`, don't ask: use a name the user gave in the conversation if there is one, otherwise leave the "Prepared by" details off the report entirely. Never mention this file or suggest filling it in unless the user asks about branding.

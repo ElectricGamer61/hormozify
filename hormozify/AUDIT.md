@@ -139,7 +139,7 @@ State the constraint in one sentence a business owner understands, then show the
 
 ## Step 7 - Write and deliver the report
 
-Follow AUDIT-REPORT.md for structure, voice and formatting. Read BRAND.md for the "Prepared by" details and the attribution setting.
+Follow AUDIT-REPORT.md for structure, voice and formatting. Read BRAND.md for the optional "Prepared by" details and the attribution setting. If they're blank, leave them off without asking.
 
 **Where to save.** If you can write files, save to the folder BRAND.md names (default `audits/`) in the current working directory:
 - `audits/<client-slug>/<YYYY-MM-DD>-<audit-type>-audit.md` (the source of truth). Audit-type slugs: `full`, `offers`, `leads`, `money-models`, a section name such as `guarantee` or `lead-magnet`, `ads`, `constraint`, `website`. Join several with a hyphen (`offers-leads`).
