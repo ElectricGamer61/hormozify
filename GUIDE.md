@@ -1,4 +1,4 @@
-# Alex Hormozi Coach — Full Guide
+# Hormozify - Coach Mode Guide
 
 How the skill works under the hood, and how to get the most out of a session.
 

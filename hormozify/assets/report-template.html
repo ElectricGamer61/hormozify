@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{REPORT_TITLE}}</title>
+<!--
+  AUDIT REPORT TEMPLATE
+  How to fill this in (see AUDIT-REPORT.md section 4):
+  - Replace every {{PLACEHOLDER}}. Search for "{{" before delivering: none may remain.
+  - Set --accent below to BRAND.md "Accent color". Set @page size to BRAND.md "Page size".
+  - Each component below has one example. Repeat it as many times as needed; delete what you don't use.
+  - Hormozify (growth rebuild) reports: follow HORMOZIFY.md Step 6 section order. Extra components:
+      before/after:  <table class="compare"><thead><tr><th>Element</th><th>Today</th><th class="after">Hormozified</th></tr></thead>
+                     <tbody><tr><td>Headline</td><td class="before">...</td><td class="after">...</td></tr></tbody></table>
+      money model:   <table class="ladder"> with <td class="stage">Attraction</td> in the first column.
+  - Section audits: keep the cover, then sections 1-5 of AUDIT-REPORT.md part 3 using the same components (check table = a normal table).
+  - Rating classes: strong (80-100), solid (60-79), weak (40-59), critical (0-39), unknown (no score).
+  - Severity classes: sev-critical, sev-high, sev-medium, sev-low, sev-strength.
+  - Score bars: set style="--v: 72" (0-100) on .bar.
+  - Escape <, > and & inside quoted page text.
+  - Long URLs shown as text (cover, evidence log): drop "https://", and put <wbr> after each "/" so they wrap at slashes, not mid-word.
+-->
+<style>
+  @page { size: Letter; margin: 16mm 16mm 18mm; }
+
+  :root {
+    --accent: #1F4FD8;
+    --ink: #14171F;
+    --ink-2: #3D4452;
+    --muted: #6B7280;
+    --line: #E4E7EC;
+    --soft: #F6F7F9;
+    --strong: #13795B;  --strong-bg: #E7F5EF;
+    --solid: #2F6FB5;   --solid-bg: #E8F0FA;
+    --weak: #B26A00;    --weak-bg: #FDF2E1;
+    --critical: #C0362C; --critical-bg: #FCEBE9;
+    --unknown: #6B7280; --unknown-bg: #F1F2F4;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: var(--ink);
+    background: #fff;
+  }
+  .page { max-width: 820px; margin: 0 auto; padding: 40px 32px 56px; }
+  @media print { .page { padding: 0; max-width: none; } }
+
+  h1, h2, h3, h4 { line-height: 1.25; color: var(--ink); margin: 0; }
+  h2 {
+    font-size: 17pt; font-weight: 700; letter-spacing: -0.01em;
+    margin: 36px 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--ink);
+    break-after: avoid;
+  }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 12.5pt; font-weight: 700; margin: 24px 0 10px; break-after: avoid; }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin: 3px 0; }
+  a { color: var(--accent); text-decoration: none; word-break: break-word; }
+  strong { font-weight: 650; }
+  .muted { color: var(--muted); }
+  .section { break-before: auto; }
+  .page-break { break-before: page; }
+
+  /* ---------- Cover ---------- */
+  .cover { display: flex; flex-direction: column; break-after: page; padding-bottom: 28px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .cover .meta { margin-top: 48px; }
+  @media print {
+    .cover { min-height: 230mm; padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+    .cover .meta { margin-top: auto; }
+  }
+  .cover .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; color: var(--ink-2); }
+  .cover .brand img { max-height: 40px; max-width: 180px; }
+  .cover .rule { height: 6px; width: 64px; background: var(--accent); margin: 72px 0 22px; border-radius: 3px; }
+  .cover .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 9pt; font-weight: 650; color: var(--accent); }
+  .cover h1 { font-size: 32pt; font-weight: 750; letter-spacing: -0.02em; margin: 10px 0 14px; }
+  .cover .sub { font-size: 13pt; color: var(--ink-2); max-width: 560px; }
+  .cover .hero-score { display: flex; align-items: center; gap: 18px; margin-top: 40px; }
+  .cover .hero-score .big { font-size: 44pt; font-weight: 750; line-height: 1; }
+  .cover .hero-score .big small { font-size: 16pt; color: var(--muted); font-weight: 600; }
+  .cover .meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 9.5pt; }
+  .cover .meta .k { text-transform: uppercase; letter-spacing: 0.1em; font-size: 7.5pt; color: var(--muted); font-weight: 650; margin-bottom: 3px; }
+  .cover .meta > div { min-width: 0; overflow-wrap: break-word; }
+
+  /* ---------- Rating pills ---------- */
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 8.5pt; font-weight: 650; white-space: nowrap; }
+  .pill.strong   { color: var(--strong);   background: var(--strong-bg); }
+  .pill.solid    { color: var(--solid);    background: var(--solid-bg); }
+  .pill.weak     { color: var(--weak);     background: var(--weak-bg); }
+  .pill.critical { color: var(--critical); background: var(--critical-bg); }
+  .pill.unknown  { color: var(--unknown);  background: var(--unknown-bg); }
+
+  /* ---------- Callouts ---------- */
+  .callout { border-left: 4px solid var(--accent); background: var(--soft); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 14px 0; break-inside: avoid; }
+  .callout .label { text-transform: uppercase; letter-spacing: 0.12em; font-size: 8pt; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout.constraint { border-left-color: var(--critical); background: var(--critical-bg); }
+  .callout.constraint .label { color: var(--critical); }
+  .callout.constraint .statement { font-size: 13pt; font-weight: 650; line-height: 1.4; }
+
+  .callout.alert { border-left-color: var(--weak); background: var(--weak-bg); }
+  .callout.alert .label { color: var(--weak); }
+
+  /* ---------- Funnel chart (when stage numbers exist) ---------- */
+  .funnel { margin: 14px 0 18px; break-inside: avoid; }
+  .funnel .stage { display: grid; grid-template-columns: 150px minmax(0, 1fr) 64px; gap: 10px; align-items: center; margin: 6px 0; font-size: 9.5pt; }
+  .funnel .stage .lbl { color: var(--ink-2); font-weight: 600; }
+  .funnel .stage .track { height: 18px; background: var(--soft); border-radius: 4px; overflow: hidden; }
+  .funnel .stage .fill { height: 100%; background: var(--accent); border-radius: 4px; }
+  .funnel .stage .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+
+  /* ---------- Top moves ---------- */
+  .moves { list-style: none; padding: 0; counter-reset: m; margin: 10px 0 14px; }
+  .moves li { counter-increment: m; position: relative; padding: 10px 0 10px 40px; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .moves li:last-child { border-bottom: 0; }
+  .moves li::before { content: counter(m); position: absolute; left: 0; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 10pt; display: flex; align-items: center; justify-content: center; }
+  .moves .metric { display: block; color: var(--muted); font-size: 9pt; margin-top: 2px; }
+
+  /* ---------- Score grid (books in Full audits, modules in Book audits) ---------- */
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin: 14px 0 18px; }
+  .score-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; break-inside: avoid; }
+  .score-card .name { font-size: 8.5pt; font-weight: 650; color: var(--ink-2); min-height: 2.6em; }
+  .score-card .name small { display: block; font-weight: 500; color: var(--muted); }
+  .score-card .score { font-size: 20pt; font-weight: 750; line-height: 1.1; margin: 6px 0 8px; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar::after { content: ""; display: block; height: 100%; width: calc(var(--v, 0) * 1%); border-radius: 3px; background: var(--ink-2); }
+  .bar.strong::after   { background: var(--strong); }
+  .bar.solid::after    { background: var(--solid); }
+  .bar.weak::after     { background: var(--weak); }
+  .bar.critical::after { background: var(--critical); }
+  .score-card .pill { margin-top: 8px; }
+
+  /* ---------- Tables ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 9.5pt; table-layout: auto; }
+  thead th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 650; border-bottom: 1.5px solid var(--ink); padding: 7px 8px; }
+  tbody td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: top; overflow-wrap: anywhere; }
+  tbody tr { break-inside: avoid; }
+  td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.nowrap { white-space: nowrap; }
+  tr.group td { background: var(--soft); font-weight: 700; font-size: 9pt; color: var(--ink-2); }
+  .math td:first-child { color: var(--ink-2); }
+  .math tr.total td { font-weight: 700; border-top: 1.5px solid var(--ink); }
+
+  /* ---------- Before / after (Hormozify) ---------- */
+  table.compare td:first-child { font-weight: 650; color: var(--ink-2); white-space: nowrap; }
+  table.compare td.before { color: var(--muted); }
+  table.compare td.after { color: var(--ink); font-weight: 550; background: var(--strong-bg); }
+  table.compare th.after { color: var(--strong); }
+
+  /* ---------- Money model ladder (Hormozify) ---------- */
+  table.ladder td.stage { font-weight: 700; color: var(--accent); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.06em; font-size: 8.5pt; }
+
+  /* ---------- Findings ---------- */
+  .group-head { margin: 26px 0 10px; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; color: var(--accent); }
+  .finding { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 0 0 14px; break-inside: avoid; border-top: 4px solid var(--muted); }
+  .finding.sev-critical { border-top-color: var(--critical); }
+  .finding.sev-high     { border-top-color: var(--weak); }
+  .finding.sev-medium   { border-top-color: var(--solid); }
+  .finding.sev-low      { border-top-color: var(--unknown); }
+  .finding.sev-strength { border-top-color: var(--strong); }
+  .finding h4 { font-size: 11.5pt; font-weight: 700; margin-bottom: 8px; }
+  .finding h4 .fid { color: var(--muted); font-weight: 650; margin-right: 6px; }
+  .finding .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 8.5pt; color: var(--muted); margin-bottom: 12px; }
+  .finding .meta b { color: var(--ink-2); font-weight: 650; }
+  .finding .sev { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .finding.sev-critical .sev { color: var(--critical); }
+  .finding.sev-high .sev     { color: var(--weak); }
+  .finding.sev-medium .sev   { color: var(--solid); }
+  .finding.sev-low .sev      { color: var(--unknown); }
+  .finding.sev-strength .sev { color: var(--strong); }
+  .finding .row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+  .finding .row .k { font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); padding-top: 2px; }
+  .finding .row .v p:last-child { margin-bottom: 0; }
+  blockquote { margin: 4px 0 8px; padding: 6px 12px; border-left: 3px solid var(--line); color: var(--ink-2); font-style: italic; }
+  .source { font-size: 8.5pt; color: var(--muted); }
+  .example { background: var(--soft); border-radius: 8px; padding: 10px 14px; }
+  .example p:last-child, .example ul:last-child { margin-bottom: 0; }
+
+  /* ---------- Asset blocks ---------- */
+  .asset { border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 0 0 12px; break-inside: avoid; }
+  .asset h4 { font-size: 10.5pt; margin-bottom: 8px; }
+  .option { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .option:last-child { border-bottom: 0; }
+  .option .tag { display: inline-block; min-width: 22px; font-weight: 700; color: var(--accent); }
+
+  /* ---------- Footer ---------- */
+  .doc-footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 8.5pt; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 720px) {
+    .finding .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .cover .meta { grid-template-columns: minmax(0, 1fr); }
+    .funnel .stage { grid-template-columns: 96px minmax(0, 1fr) 48px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- ===================== COVER ===================== -->
+  <section class="cover">
+    <div class="brand">
+      <!-- If BRAND.md has a Logo URL: <img src="{{LOGO_URL}}" alt="{{PREPARED_BY}}"> ; otherwise keep the text only -->
+      <span>{{PREPARED_BY}}</span>
+    </div>
+    <div class="rule"></div>
+    <div class="eyebrow">{{AUDIT_TYPE}} Audit</div>
+    <h1>{{CLIENT_NAME}}</h1>
+    <p class="sub">{{ONE_LINE_VERDICT}}</p>
+    <div class="hero-score">
+      <div class="big">{{OVERALL_SCORE}}<small>/100</small></div>
+      <div>
+        <span class="pill {{OVERALL_RATING_CLASS}}">{{OVERALL_RATING}}</span>
+        <div class="muted" style="margin-top:6px;font-size:9.5pt">{{SCORE_CAPTION}}</div>
+      </div>
+    </div>
+    <div class="meta">
+      <div><div class="k">Prepared for</div>{{CLIENT_NAME}}<br><span class="muted">{{CLIENT_URL}}</span></div>
+      <div><div class="k">Prepared by</div>{{PREPARED_BY}}<br><span class="muted">{{PREPARED_BY_CONTACT}}</span></div>
+      <div><div class="k">Date &amp; scope</div>{{REPORT_DATE}}<br><span class="muted">{{SCOPE_LINE}}</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== 1. EXECUTIVE SUMMARY ===================== -->
+  <section class="section">
+    <h2><span class="num">1</span>Executive summary</h2>
+    <p>{{VERDICT_PARAGRAPH}}</p>
+
+    <div class="callout constraint">
+      <div class="label">The constraint &middot; {{CONSTRAINT_CONFIDENCE}} confidence</div>
+      <p class="statement">{{CONSTRAINT_SENTENCE}}</p>
+    </div>
+
+    <!-- Optional: an urgent issue outside the constraint (broken site, ads pointing to the wrong page). Delete if none. -->
+    <div class="callout alert">
+      <div class="label">Check today</div>
+      <p>{{URGENT_ISSUE}}</p>
+    </div>
+
+    <h3>Top 3 moves</h3>
+    <ol class="moves">
+      <li><strong>{{MOVE_TITLE}}</strong> {{MOVE_DETAIL}}<span class="metric">Metric to watch: {{MOVE_METRIC}}</span></li>
+      <!-- repeat for moves 2 and 3 -->
+    </ol>
+
+    <div class="callout">
+      <div class="label">What's working</div>
+      <ul>
+        <li>{{STRENGTH}}</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 2. SCORECARD ===================== -->
+  <section class="section">
+    <h2><span class="num">2</span>Scorecard</h2>
+    <!-- Full / multi-book audits: one .score-card per book (name e.g. "$100M Offers" with <small>Market, value, enhancers, pricing</small>).
+         Single Book audits: one .score-card per module. Section audits: delete this grid and use the check table only.
+         Unscored card: score "n/a", bar style="--v: 0", pill class "unknown" with text "Not scored". -->
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="name">{{CARD_NAME}}<small>{{CARD_SUBTITLE}}</small></div>
+        <div class="score">{{CARD_SCORE}}</div>
+        <div class="bar {{CARD_RATING_CLASS}}" style="--v: {{CARD_SCORE}}"></div>
+        <span class="pill {{CARD_RATING_CLASS}}">{{CARD_RATING}}</span>
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>Module</th><th class="num">Score</th><th>Rating</th><th>Confidence</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr class="group"><td colspan="5">{{BOOK_NAME}}</td></tr>
+        <tr><td class="nowrap">{{MODULE_NAME}}</td><td class="num">{{MODULE_SCORE}}</td><td><span class="pill {{MODULE_RATING_CLASS}}">{{MODULE_RATING}}</span></td><td>{{MODULE_CONFIDENCE}}</td><td>{{MODULE_REASON}}</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="font-size:9pt">Each check is scored 0-2 against a fixed rubric. Scores exclude checks we could not verify (see Section 8).</p>
+  </section>
+
+  <!-- ===================== 3. THE CONSTRAINT ===================== -->
+  <section class="section">
+    <h2><span class="num">3</span>The constraint</h2>
+    <div class="callout constraint"><p class="statement">{{CONSTRAINT_SENTENCE}}</p></div>
+    <!-- Optional funnel chart when stage numbers exist. One .stage per step; fill width = stage / first stage x 100. -->
+    <div class="funnel" role="img" aria-label="{{FUNNEL_ARIA_LABEL}}">
+      <div class="stage"><span class="lbl">{{STAGE_NAME}}</span><div class="track"><div class="fill" style="width: {{STAGE_PCT}}%"></div></div><span class="val">{{STAGE_VALUE}}</span></div>
+    </div>
+
+    <p>{{CONSTRAINT_REASONING}}</p>
+
+    <!-- Optional math table. Label each input's source. -->
+    <table class="math">
+      <thead><tr><th>Input</th><th class="num">Value</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>{{MATH_LABEL}}</td><td class="num">{{MATH_VALUE}}</td><td>{{MATH_SOURCE}}</td></tr>
+        <tr class="total"><td>{{MATH_RESULT_LABEL}}</td><td class="num">{{MATH_RESULT}}</td><td></td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>Next constraint once this is fixed:</strong> {{NEXT_CONSTRAINT}}</p>
+    <p><strong>One number to watch:</strong> {{WATCH_METRIC}}</p>
+  </section>
+
+  <!-- ===================== 4. FINDINGS ===================== -->
+  <section class="section">
+    <h2><span class="num">4</span>Findings</h2>
+
+    <div class="group-head">{{BOOK_NAME}}</div>
+
+    <article class="finding sev-critical">
+      <h4><span class="fid">F1</span>{{FINDING_TITLE}}</h4>
+      <div class="meta">
+        <span class="sev">{{SEVERITY}}</span>
+        <span><b>Module</b> {{FINDING_MODULE}}</span>
+        <span><b>Effort</b> {{FINDING_EFFORT}}</span>
+      </div>
+      <div class="row"><div class="k">What we found</div><div class="v">
+        <blockquote>{{EVIDENCE_QUOTE}}</blockquote>
+        <div class="source">{{EVIDENCE_SOURCE}}</div>
+      </div></div>
+      <div class="row"><div class="k">Why it matters</div><div class="v"><p>{{WHY_IT_MATTERS}}</p></div></div>
+      <div class="row"><div class="k">Recommendation</div><div class="v"><p>{{RECOMMENDATION}}</p></div></div>
+      <div class="row"><div class="k">Example</div><div class="v"><div class="example"><p>{{EXAMPLE}}</p></div></div></div>
+    </article>
+  </section>
+
+  <!-- ===================== 5. ACTION PLAN ===================== -->
+  <section class="section">
+    <h2><span class="num">5</span>Action plan</h2>
+    <table>
+      <thead><tr><th>#</th><th>Action</th><th>Finding</th><th>Owner</th><th>Metric to watch</th></tr></thead>
+      <tbody>
+        <tr class="group"><td colspan="5">This week</td></tr>
+        <tr><td class="nowrap">{{N}}</td><td>{{ACTION}}</td><td class="nowrap">{{FINDING_REF}}</td><td class="nowrap">{{OWNER}}</td><td>{{METRIC}}</td></tr>
+        <tr class="group"><td colspan="5">Next 30 days</td></tr>
+        <tr class="group"><td colspan="5">Next 90 days</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== 6. REWRITES & ASSETS ===================== -->
+  <section class="section">
+    <h2><span class="num">6</span>Rewrites and assets</h2>
+    <div class="asset">
+      <h4>{{ASSET_TITLE}}</h4>
+      <div class="option"><span class="tag">A</span>{{OPTION}}</div>
+    </div>
+  </section>
+
+  <!-- ===================== 7. KPIs ===================== -->
+  <section class="section">
+    <h2><span class="num">7</span>KPIs to track</h2>
+    <table>
+      <thead><tr><th>Metric</th><th>Definition</th><th class="num">Current</th><th class="num">Target</th></tr></thead>
+      <tbody>
+        <tr><td class="nowrap">{{KPI}}</td><td>{{KPI_DEFINITION}}</td><td class="num">{{KPI_CURRENT}}</td><td class="num">{{KPI_TARGET}}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== 8. DATA GAPS ===================== -->
+  <section class="section">
+    <h2><span class="num">8</span>Data gaps and assumptions</h2>
+    <table>
+      <thead><tr><th>Gap or assumption</th><th>Checks affected</th><th>How to resolve</th></tr></thead>
+      <tbody>
+        <tr><td>{{GAP}}</td><td class="nowrap">{{GAP_CHECKS}}</td><td>{{GAP_RESOLUTION}}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== APPENDICES ===================== -->
+  <section class="section page-break">
+    <h2><span class="num">A</span>Methodology</h2>
+    <p>{{METHODOLOGY}}</p>
+    <table>
+      <thead><tr><th>Score</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="nowrap">2</td><td>Strong: meets the standard</td></tr>
+        <tr><td class="nowrap">1</td><td>Present but weak</td></tr>
+        <tr><td class="nowrap">0</td><td>Missing or broken</td></tr>
+        <tr><td class="nowrap">?</td><td>Could not be verified from the evidence available; excluded from the score</td></tr>
+        <tr><td class="nowrap">N/A</td><td>Does not apply to this business model; excluded from the score</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="font-size:9pt">Rating bands: Strong 80-100 &middot; Solid 60-79 &middot; Weak 40-59 &middot; Critical 0-39.</p>
+
+    <h2><span class="num">B</span>Evidence log</h2>
+    <table>
+      <thead><tr><th>Source</th><th>What it is</th><th>Key observations</th></tr></thead>
+      <tbody>
+        <tr><td>{{EVIDENCE_URL}}</td><td>{{EVIDENCE_TYPE}}</td><td>{{EVIDENCE_NOTES}}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="doc-footer">
+    <span>{{REPORT_TITLE}} &middot; {{REPORT_DATE}}</span>
+    <span>Prepared by {{PREPARED_BY}} &middot; Confidential</span>
+  </footer>
+
+</main>
+</body>
+</html>
